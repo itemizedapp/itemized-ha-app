@@ -28,22 +28,22 @@
 ## 4. Lint CI
 
 - [x] 4.1 Add `.github/workflows/lint.yaml` triggered on `push` and `pull_request` that validates `repository.yaml`, `itemized/config.yaml`, `itemized/build.yaml`, and `itemized/translations/en.yaml` as YAML, runs ShellCheck on the launcher and test scripts, runs Hadolint on the Dockerfile, runs `tests/run-launcher-tests.sh`, and runs `frenck/action-addon-linter@v2` against `./itemized`, then verify the workflow file parses with `actionlint` or a YAML parser and run each command locally.
-- [ ] 4.2 Confirm the lint workflow fails on a deliberately broken fixture (invalid YAML, ShellCheck error, and linter violation) and revert the fixture, then verify a normal run is green on a pull request.
+- [x] 4.2 Confirm the lint workflow fails on a deliberately broken fixture (invalid YAML, ShellCheck error, and linter violation) and revert the fixture, then verify a normal run is green on a pull request.
 
 ## 5. Release automation
 
 - [x] 5.1 Add `scripts/update-release-metadata.sh` that sets `itemized/config.yaml` `version`, rewrites both `itemized/build.yaml` base image tags, and prepends a dated `## [<version>]` entry to `itemized/CHANGELOG.md`, then verify it against a temporary copy for `1.6.0` and `1.6.1` and confirm only the intended lines change.
 - [x] 5.2 Add version validation and upstream image verification to `.github/workflows/release.yaml` (`repository_dispatch` type `itemized-release` with `client_payload.version` and `workflow_dispatch` with a `version` input), rejecting non-`X.Y.Z` values and missing `ghcr.io/itemizedapp/itemized:<version>` images, then verify the job fails for an invalid version and a nonexistent version without touching files.
-- [ ] 5.3 Configure the release workflow to build and push `ghcr.io/itemizedapp/itemized-ha-app:<version>` and `:latest` for `linux/amd64` and `linux/arm64` before the metadata step, with a single-arch smoke build first and `io.hass.*`/OCI labels, then verify the workflow ordering in the YAML and confirm the first real run publishes both manifests.
+- [x] 5.3 Configure the release workflow to build and push `ghcr.io/itemizedapp/itemized-ha-app:<version>` and `:latest` for `linux/amd64` and `linux/arm64` before the metadata step, with a single-arch smoke build first and `io.hass.*`/OCI labels, then verify the workflow ordering in the YAML and confirm the first real run publishes both manifests.
 - [ ] 5.4 Add the metadata commit and pull-request step using `RELEASE_PR_TOKEN` (contents and pull-requests write) with the deterministic branch `release/v<version>`, then verify a `workflow_dispatch` run opens or updates exactly one release PR and does not commit directly to `main`.
 - [x] 5.5 Document in `README.md` the exact `itemized` release step using `repository_dispatch` with event type `itemized-release`, the target repository, the `client_payload.version`, and the required fine-grained token scope, then verify the snippet matches the workflow trigger and can be copied as-is.
 - [x] 5.6 Document the release prerequisites (`RELEASE_PR_TOKEN`, `packages: write`, public GHCR package, stable SemVer only), then verify each referenced secret or setting appears in the workflow and README checklist.
 
 ## 6. First release and install verification
 
-- [ ] 6.1 Push the repository and confirm the lint workflow is green on the initial pull request.
-- [ ] 6.2 Run the release workflow manually for `1.6.0` before announcing the repository, then verify `docker buildx imagetools inspect ghcr.io/itemizedapp/itemized-ha-app:1.6.0` reports both `linux/amd64` and `linux/arm64` and `:latest` points at the same release.
-- [ ] 6.3 Set the `itemized-ha-app` GHCR package visibility to public, then verify an unauthenticated `docker pull ghcr.io/itemizedapp/itemized-ha-app:1.6.0` succeeds.
+- [x] 6.1 Push the repository and confirm the lint workflow is green on the initial pull request.
+- [x] 6.2 Run the release workflow manually for `1.6.0` before announcing the repository, then verify `docker buildx imagetools inspect ghcr.io/itemizedapp/itemized-ha-app:1.6.0` reports both `linux/amd64` and `linux/arm64` and `:latest` points at the same release.
+- [x] 6.3 Set the `itemized-ha-app` GHCR package visibility to public, then verify an unauthenticated `docker pull ghcr.io/itemizedapp/itemized-ha-app:1.6.0` succeeds.
 - [ ] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
 - [ ] 6.5 Configure the upstream `itemized` secret and dispatch step, trigger a test release dispatch, and verify `itemized-ha-app` starts a release run with the expected version.
 
