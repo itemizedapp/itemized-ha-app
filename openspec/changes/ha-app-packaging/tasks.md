@@ -44,7 +44,7 @@
 - [x] 6.1 Push the repository and confirm the lint workflow is green on the initial pull request.
 - [x] 6.2 Run the release workflow manually for `1.6.0` before announcing the repository, then verify `docker buildx imagetools inspect ghcr.io/itemizedapp/itemized-ha-app:1.6.0` reports both `linux/amd64` and `linux/arm64` and `:latest` points at the same release.
 - [x] 6.3 Set the `itemized-ha-app` GHCR package visibility to public, then verify an unauthenticated `docker pull ghcr.io/itemizedapp/itemized-ha-app:1.6.0` succeeds.
-- [ ] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
+- [x] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
 - [ ] 6.5 Configure the upstream `itemized` secret and dispatch step, trigger a test release dispatch, and verify `itemized-ha-app` starts a release run with the expected version.
 
 ## Workflow follow-up
