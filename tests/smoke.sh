@@ -10,6 +10,11 @@ PLATFORM="${PLATFORM:-}"
 BUILD_FROM="${BUILD_FROM:-}"
 CONTAINER="itemized-ha-smoke-$$"
 DATA=$(mktemp -d "${TMPDIR:-/tmp}/itemized-smoke.XXXXXX")
+# Match the container's runtime user to the invoking user so the bind-mounted
+# data directory stays accessible for the persistence check (CI runners are
+# not UID 1000).
+PUID="$(id -u)"
+PGID="$(id -g)"
 
 cleanup() {
     docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
@@ -32,11 +37,13 @@ docker build "$@" "$ROOT/itemized"
 printf 'Starting container on 127.0.0.1:%s...\n' "$SMOKE_PORT"
 if [ -n "$PLATFORM" ]; then
     docker run -d --name "$CONTAINER" --platform "$PLATFORM" \
+        -e PUID="$PUID" -e PGID="$PGID" \
         -p "127.0.0.1:${SMOKE_PORT}:8080" \
         -v "$DATA:/data" \
         "$IMAGE" >/dev/null
 else
     docker run -d --name "$CONTAINER" \
+        -e PUID="$PUID" -e PGID="$PGID" \
         -p "127.0.0.1:${SMOKE_PORT}:8080" \
         -v "$DATA:/data" \
         "$IMAGE" >/dev/null
