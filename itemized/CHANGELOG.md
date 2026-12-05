@@ -4,6 +4,12 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.6.1] - 2026-12-05
+
+Wrapper image rebuilt against itemized 1.6.1.
+
+- Upstream release: https://github.com/itemizedapp/itemized/releases/tag/v1.6.1
+
 ## [1.6.0] - 2026-12-05
 
 Initial release.
