@@ -51,8 +51,12 @@ The App SHALL declare `8080/tcp` as an optional published port with a human-read
 - **THEN** no host port is published and the App remains reachable through Ingress only
 
 #### Scenario: User enables LAN access
-- **WHEN** a user maps `8080/tcp` to a host port in the App network settings
+- **WHEN** a user maps `8080/tcp` to a host port in local mode
 - **THEN** itemized is reachable directly on that port for LAN access, QR scanning, or external API clients
+
+#### Scenario: Direct access in Home Assistant mode
+- **WHEN** the optional port is published while `auth_mode` is `home_assistant`
+- **THEN** non-Supervisor peers can use Bearer API tokens but cannot sign in through the UI; the sidebar panel remains the UI path
 
 ### Requirement: Inherited health check
 The App SHALL rely on the upstream image's Docker `HEALTHCHECK` against the itemized `/up` endpoint and SHALL NOT declare the deprecated Home Assistant `watchdog` option.
@@ -66,15 +70,19 @@ The App SHALL rely on the upstream image's Docker `HEALTHCHECK` against the item
 - **THEN** the container is reported unhealthy under Home Assistant's normal behavior
 
 ### Requirement: Minimal App options
-The App SHALL expose only `base_url` and `trust_proxy` as user-editable options and SHALL NOT duplicate itemized settings that are editable in the web UI.
+The App SHALL expose only `auth_mode`, `base_url`, and `trust_proxy` as user-editable options and SHALL NOT duplicate itemized settings that are editable in the web UI.
 
 #### Scenario: Default options
 - **WHEN** the App is installed with default configuration
-- **THEN** `base_url` is an empty optional URL and `trust_proxy` is `false`
+- **THEN** `auth_mode` is `home_assistant`, `base_url` is an empty advanced URL, and `trust_proxy` is `false`
+
+#### Scenario: Local authentication opt-in
+- **WHEN** a user selects `auth_mode: local`
+- **THEN** itemized requires its normal local login and honors the `trust_proxy` option
 
 #### Scenario: Options stay limited to deployment concerns
 - **WHEN** a user opens the App Configuration tab
-- **THEN** only `base_url` and `trust_proxy` are offered, while OIDC, AI, and other itemized settings remain in itemized's own Settings UI
+- **THEN** only `auth_mode`, `base_url`, and `trust_proxy` are offered, while OIDC, AI, and other itemized settings remain in itemized's own Settings UI
 
 ### Requirement: Startup and boot behavior
 The App definition SHALL declare `init: false` and SHALL omit `startup` and `boot` so Home Assistant's defaults (application startup and automatic boot) apply.
@@ -95,15 +103,15 @@ The App SHALL include `build.yaml` mapping each supported architecture to the ma
 - **THEN** `amd64` and `aarch64` builds start from `ghcr.io/itemizedapp/itemized` at the App's declared version
 
 ### Requirement: Repository and in-App documentation
-The repository SHALL document installation, Ingress access, `base_url` for durable QR labels, and pairing with the `itemized-hass` integration, and the App SHALL ship documentation for the same topics in its Documentation tab.
+The repository SHALL document installation, Ingress access, Home Assistant authentication, `auth_mode`, `base_url` for durable QR labels, the optional port, and pairing with the `itemized-hass` integration, and the App SHALL ship documentation for the same topics in its Documentation tab.
 
 #### Scenario: New user reads the repository README
 - **WHEN** a user visits the repository
-- **THEN** the README explains the one-click install, opening the App from the sidebar, configuring `base_url`, and optionally adding the separate `itemized-hass` integration
+- **THEN** the README explains the one-click install, opening the App from the sidebar, the default Home Assistant sign-in, `local` mode, configuring `base_url`, the optional port, and optionally adding the separate `itemized-hass` integration
 
 #### Scenario: Installed user reads App documentation
 - **WHEN** a user opens the App Documentation tab
-- **THEN** it explains first-run local login, that a rotated Ingress token requires logging in again, how to set `base_url` and the optional port for printed QR labels, and how to point `itemized-hass` at the App
+- **THEN** it explains Home Assistant sign-in and the first-admin bootstrap, switching to local login, that a rotated Ingress token requires local re-login, how the slug-derived label URL works, when to set a canonical `base_url`, how to use the internal `<slug-with-dashes>:8080` URL with an API token for `itemized-hass` or REST sensors, and how the optional published port behaves in each auth mode
 
 ### Requirement: Repository branding assets
 The repository SHALL include MIT licensing and the App SHALL include a `256x256` icon and a logo suitable for the Home Assistant App store.

@@ -1,0 +1,5 @@
+{
+  "auth_mode": "local",
+  "base_url": "https://home.example.com/itemized",
+  "trust_proxy": true
+}

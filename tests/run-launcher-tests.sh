@@ -7,6 +7,8 @@ ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 LAUNCHER="$ROOT/itemized/rootfs/usr/local/bin/run.sh"
 STUB="$ROOT/tests/exec-stub.sh"
 FIXTURES="$ROOT/tests/fixtures"
+CURL_OK="$ROOT/tests/curl-stub.sh"
+CURL_FAIL="$ROOT/tests/curl-fail.sh"
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/itemized-launcher.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT INT TERM
@@ -26,8 +28,12 @@ fail() {
 
 run_launcher() {
     options_file=$1
+    curl_bin=${2:-$CURL_OK}
     env -u PORT -u DB_PATH -u TRUST_INGRESS_HEADER -u TRUST_PROXY -u BASE_URL \
-        OPTIONS_FILE="$options_file" ITEMIZED_EXEC="$STUB" "$LAUNCHER"
+        -u AUTH_MODE -u HA_APP_SLUG -u SUPERVISOR_TOKEN \
+        OPTIONS_FILE="$options_file" ITEMIZED_EXEC="$STUB" CURL="$curl_bin" \
+        SUPERVISOR_SOCKET="$TMP/supervisor.sock" \
+        "$LAUNCHER"
 }
 
 assert_line() {
@@ -64,8 +70,10 @@ assert_defaults() {
     assert_line "$case_name" "$output" "PORT=8080"
     assert_line "$case_name" "$output" "DB_PATH=/data/itemized.db"
     assert_line "$case_name" "$output" "TRUST_INGRESS_HEADER=true"
+    assert_line "$case_name" "$output" "AUTH_MODE=home_assistant"
+    assert_line "$case_name" "$output" "TRUST_PROXY=true"
+    assert_line "$case_name" "$output" "HA_APP_SLUG=727c692a_itemized"
     assert_line "$case_name" "$output" "BASE_URL=__UNSET__"
-    assert_line "$case_name" "$output" "TRUST_PROXY=false"
 }
 
 # Missing options file.
@@ -78,25 +86,58 @@ assert_defaults "empty options file" "$(run_launcher "$TMP/empty.json")"
 # Valid JSON with no option keys.
 assert_defaults "empty object" "$(run_launcher "$FIXTURES/empty-object.json")"
 
-# Populated options, including surrounding whitespace to trim.
+# Home Assistant mode forces proxy trust even when the option is false.
+out=$(run_launcher "$FIXTURES/empty-object.json")
+assert_line "home_assistant trust" "$out" "TRUST_PROXY=true"
+
+# Local mode defaults.
+out=$(run_launcher "$FIXTURES/local-default.json")
+assert_line "local defaults" "$out" "AUTH_MODE=local"
+assert_line "local defaults" "$out" "TRUST_PROXY=false"
+assert_line "local defaults" "$out" "HA_APP_SLUG=__UNSET__"
+assert_line "local defaults" "$out" "BASE_URL=__UNSET__"
+
+# Local mode with base URL and proxy trust, including surrounding whitespace.
+out=$(run_launcher "$FIXTURES/local.json")
+assert_line "local populated" "$out" "AUTH_MODE=local"
+assert_line "local populated" "$out" "BASE_URL=https://home.example.com/itemized"
+assert_line "local populated" "$out" "TRUST_PROXY=true"
+assert_line "local populated" "$out" "HA_APP_SLUG=__UNSET__"
+
+# Populated options without auth_mode default to Home Assistant mode.
 out=$(run_launcher "$FIXTURES/populated.json")
 assert_line "populated" "$out" "PORT=8080"
 assert_line "populated" "$out" "DB_PATH=/data/itemized.db"
 assert_line "populated" "$out" "TRUST_INGRESS_HEADER=true"
+assert_line "populated" "$out" "AUTH_MODE=home_assistant"
+assert_line "populated" "$out" "HA_APP_SLUG=727c692a_itemized"
 assert_line "populated" "$out" "BASE_URL=https://home.example.com/itemized"
 assert_line "populated" "$out" "TRUST_PROXY=true"
 
+# Slug lookup failure leaves HA_APP_SLUG unset and still starts.
+if output=$(run_launcher "$FIXTURES/empty-object.json" "$CURL_FAIL" 2>&1); then
+    assert_line "slug lookup failure" "$output" "HA_APP_SLUG=__UNSET__"
+    if printf '%s\n' "$output" | grep -Fq "could not discover"; then
+        pass "slug lookup failure: warning logged"
+    else
+        fail "slug lookup failure: warning missing"
+    fi
+else
+    fail "slug lookup failure: launcher exited non-zero"
+fi
+
 # Null values fall back to defaults.
 out=$(run_launcher "$FIXTURES/null-values.json")
+assert_line "null values" "$out" "AUTH_MODE=home_assistant"
 assert_line "null values" "$out" "BASE_URL=__UNSET__"
-assert_line "null values" "$out" "TRUST_PROXY=false"
+assert_line "null values" "$out" "TRUST_PROXY=true"
 
 # Whitespace-only base URL is omitted.
 out=$(run_launcher "$FIXTURES/whitespace.json")
 assert_line "whitespace base_url" "$out" "BASE_URL=__UNSET__"
 
 # Shell metacharacters stay literal and nothing executes; string "true" is not
-# accepted as a JSON boolean for trust_proxy.
+# accepted as a JSON boolean for trust_proxy in local mode.
 sentinel="$TMP/injected"
 sed "s|CONTROL_FILE_PLACEHOLDER|$sentinel|g" \
     "$FIXTURES/metacharacters.json" >"$TMP/metacharacters.json"
@@ -116,6 +157,10 @@ assert_failure "control characters" "$FIXTURES/control-characters.json" \
 
 # Malformed JSON fails visibly.
 assert_failure "invalid JSON" "$FIXTURES/invalid-json.json" "invalid JSON in"
+
+# Unsupported auth mode fails visibly.
+assert_failure "invalid auth mode" "$FIXTURES/invalid-auth-mode.json" \
+    "auth_mode must be 'home_assistant' or 'local'"
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

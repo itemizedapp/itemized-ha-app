@@ -16,10 +16,12 @@ panel_admin: false
 ports:
   8080/tcp: null
 ports_description:
-  8080/tcp: Optional direct access for LAN clients, QR scanning, and external API use
+  8080/tcp: Optional direct access for LAN API clients and local-mode use
 options:
+  auth_mode: home_assistant
   base_url: ""
   trust_proxy: false
 schema:
+  auth_mode: list(home_assistant|local)
   base_url: url?
   trust_proxy: bool

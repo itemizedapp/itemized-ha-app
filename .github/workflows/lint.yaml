@@ -39,6 +39,8 @@ jobs:
             itemized/rootfs/usr/local/bin/run.sh \
             tests/run-launcher-tests.sh \
             tests/exec-stub.sh \
+            tests/curl-stub.sh \
+            tests/curl-fail.sh \
             tests/smoke.sh
 
       - name: Hadolint

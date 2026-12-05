@@ -8,7 +8,7 @@ LABEL org.opencontainers.image.title="Itemized Home Assistant App" \
       org.opencontainers.image.licenses="MIT"
 
 # hadolint ignore=DL3018
-RUN apk add --no-cache jq
+RUN apk add --no-cache curl jq
 
 COPY --chmod=0755 rootfs/usr/local/bin/run.sh /usr/local/bin/run.sh
 

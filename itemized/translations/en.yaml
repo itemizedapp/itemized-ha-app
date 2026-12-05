@@ -1,12 +1,19 @@
 configuration:
+  auth_mode:
+    name: Authentication mode
+    description: >-
+      home_assistant signs in with your Home Assistant user and skips itemized
+      setup. Choose local only for direct-port, non-Home-Assistant, or
+      troubleshooting use.
   base_url:
-    name: Durable base URL
+    name: Base URL override (advanced)
     description: >-
-      Optional LAN or public URL used in printed QR labels, for example
-      http://homeassistant.local:8080 or https://itemized.example.com. Do not
-      use a Home Assistant Ingress URL.
+      Leave empty to use the stable Home Assistant app-panel URL for printed QR
+      labels. Set a canonical LAN or HTTPS URL when labels printed from a LAN
+      browser must resolve remotely. This overrides itemized's own Base URL.
   trust_proxy:
-    name: Trust reverse proxy
+    name: Trust reverse proxy (local mode)
     description: >-
-      Enable only when a reverse proxy sits in front of the optional published
-      port. Leave disabled when clients can reach the port directly.
+      Ignored in Home Assistant mode, which always trusts Supervisor's forwarded
+      headers. In local mode, enable only when a reverse proxy sits in front of
+      the optional published port.

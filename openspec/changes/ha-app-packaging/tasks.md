@@ -44,9 +44,20 @@
 - [x] 6.1 Push the repository and confirm the lint workflow is green on the initial pull request.
 - [x] 6.2 Run the release workflow manually for `1.6.0` before announcing the repository, then verify `docker buildx imagetools inspect ghcr.io/itemizedapp/itemized-ha-app:1.6.0` reports both `linux/amd64` and `linux/arm64` and `:latest` points at the same release.
 - [x] 6.3 Set the `itemized-ha-app` GHCR package visibility to public, then verify an unauthenticated `docker pull ghcr.io/itemizedapp/itemized-ha-app:1.6.0` succeeds.
-- [x] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
+- [x] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the initial `1.6.0` local-auth install: the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
 - [ ] 6.5 Configure the upstream `itemized` secret and dispatch step, trigger a test release dispatch, and verify `itemized-ha-app` starts a release run with the expected version.
+
+## 7. Home Assistant authentication mode
+
+- [x] 7.1 Add `auth_mode: list(home_assistant|local)` with default `home_assistant` to `itemized/config.yaml` and matching labels/descriptions to `itemized/translations/en.yaml`; reword `base_url` as an advanced optional override; keep `trust_proxy` for local mode and document that HA mode forces it. Verify the add-on linter accepts the schema and the translation keys exactly match the option keys.
+- [x] 7.2 Update `itemized/rootfs/usr/local/bin/run.sh` to parse and export `AUTH_MODE`, force `TRUST_PROXY=true` in `home_assistant` mode, export `BASE_URL` only for a non-empty advanced `base_url`, discover `HA_APP_SLUG` through `SUPERVISOR_SOCKET` with the `http://supervisor`/`SUPERVISOR_TOKEN` fallback, add a `CURL` test seam, log and continue on lookup failure, and reject an invalid `auth_mode`. Verify `shellcheck` is clean.
+- [x] 7.3 Add `curl` to `itemized/Dockerfile` for the Supervisor socket lookup, keep the hadolint suppression, and verify `hadolint itemized/Dockerfile` plus a local build.
+- [x] 7.4 Extend `tests/run-launcher-tests.sh` and fixtures for the default HA mode, local mode, advanced `base_url`, forced `TRUST_PROXY`, slug-discovery success/failure via a `CURL` stub, and invalid `auth_mode`; verify every case passes.
+- [x] 7.5 Extend `tests/smoke.sh` to keep the local-mode `/up` and Ingress-prefix checks and add a Home Assistant mode path: trusted test peer with `HA_TRUSTED_PROXIES`, header authentication, and a slug-derived `/app/<slug>` label URL; verify on `linux/amd64` and the local architecture.
+- [x] 7.6 Update `README.md`, `itemized/DOCS.md`, and translations for the default Home Assistant sign-in, the first-admin bootstrap, switching to `local`, the advanced `base_url`/canonical-URL guidance, the internal `<slug-with-dashes>:8080` API URL, and the optional-port behavior in each auth mode. Include the upgrade note that existing installs move to HA mode while keeping `/data`.
+- [ ] 7.7 Run the full local lint stack (`actionlint`, YAML parse, ShellCheck, Hadolint, launcher tests, smoke tests, add-on linter) and confirm the workflows remain green.
+- [ ] 7.8 Ship both projects together: once the upstream `itemized` release containing `AUTH_MODE`/`HA_APP_SLUG` exists, run the release workflow, verify both architecture manifests, the `latest` tag, and the metadata PR, ensure the generated changelog entry calls out the new `auth_mode: home_assistant` default, then update the HA install and confirm no itemized login is required and printed labels deep-link through `/app/<slug>`. This also completes task 5.4.
 
 ## Workflow follow-up
 
-- Archive the change after the first release and Home Assistant install verification are complete.
+- Archive the change after the first release, Home Assistant install verification, and the Home Assistant auth-mode release verification are complete.

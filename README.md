@@ -5,14 +5,16 @@
 
 A first-party Home Assistant App (add-on) that packages [itemized](https://github.com/itemizedapp/itemized), the self-hosted household inventory and expiration tracker, for one-click installation on Home Assistant OS.
 
-The App runs the published multi-arch itemized server image, opens in the Home Assistant sidebar through Ingress, keeps its SQLite database in `/data`, and preserves itemized's normal local login. It does not fork the backend and does not bypass authentication.
+The App runs the published multi-arch itemized server image, opens in the Home Assistant sidebar through Ingress, keeps its SQLite database in `/data`, and signs users in with their existing Home Assistant user by default. It does not fork the backend. A `local` auth mode remains available for direct-port, non-Home-Assistant, or troubleshooting use.
 
 ## What you get
 
 - Itemized in the Home Assistant sidebar through Ingress, with no port forwarding required.
+- Sign-in through your existing Home Assistant user, with no separate itemized setup by default.
 - The same upstream itemized server, web UI, API, and `/up` health endpoint.
 - Persistent SQLite storage in `/data`, included in Home Assistant backups.
-- An optional published port for LAN clients, QR scanning, and external API consumers.
+- QR labels that open the matching item through the stable Home Assistant app-panel URL.
+- An optional published port for LAN API clients and non-Home-Assistant use.
 - Automatic wrapper image updates when upstream itemized publishes a new release.
 
 ## Install
@@ -36,9 +38,15 @@ Then install **Itemized** from the App store and start it.
 
 ## First run
 
-Open **Itemized** from the sidebar. The first visit presents itemized's own setup or login screen. Create the household account there; Home Assistant credentials are not reused, and Home Assistant administrators are not automatically itemized administrators.
+Open **Itemized** from the sidebar. With the default `auth_mode: home_assistant`, Home Assistant signs you in automatically and there is no itemized setup screen. The first Home Assistant administrator to open the App becomes the itemized administrator; other Home Assistant users are provisioned as members, and roles/display names stay in sync.
 
-All other itemized settings, including OIDC, AI classification, and API tokens, live in itemized's **Settings** area, not in the App Configuration tab.
+To use a separate itemized account instead, set `auth_mode: local` and restart the App. The first visit then shows itemized's own setup/login screen.
+
+All other itemized settings, including OIDC (local mode only), AI classification, and API tokens, live in itemized's **Settings** area, not in the App Configuration tab.
+
+### Upgrading from 1.6.0
+
+The first release with Home Assistant mode defaults to `auth_mode: home_assistant`, so existing installs switch from itemized login to Home Assistant sign-in on upgrade. The database in `/data` is preserved. Set `auth_mode: local` if you need the previous login behavior.
 
 ## Configuration
 
@@ -46,32 +54,43 @@ The App exposes only deployment-level options.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `base_url` | empty | Optional durable LAN or public URL used in printed QR labels, for example `http://homeassistant.local:8080` or `https://itemized.example.com`. Never use a Home Assistant Ingress URL. |
-| `trust_proxy` | `false` | Enable only when a reverse proxy sits in front of the optional published port and you want itemized to trust its forwarded headers. |
+| `auth_mode` | `home_assistant` | `home_assistant` signs in with the Home Assistant user and skips itemized setup. `local` restores itemized's own login for direct-port, non-Home-Assistant, or troubleshooting use. |
+| `base_url` | empty | Advanced override for printed QR labels. Leave empty to use the stable Home Assistant app-panel URL. Set a canonical LAN or HTTPS URL (for example a Nabu Casa URL) when labels printed from a LAN browser must resolve remotely. Never use an Ingress token URL. |
+| `trust_proxy` | `false` | Local mode only. Enable when a reverse proxy sits in front of the optional published port. Home Assistant mode always trusts Supervisor's forwarded headers. |
 
-### Durable base URL and QR labels
+### QR labels and the base URL override
 
-Printed labels encode a durable itemized URL. Set `base_url` to an address that will still work after Home Assistant restarts, renames the App, or rotates the Ingress token.
+Printed labels need a URL that survives restarts and Ingress token rotation. By default the App derives the stable Home Assistant app-panel URL:
 
-- For LAN-only use, publish the optional port and use `http://homeassistant.local:8080` (or your host's LAN address).
-- For remote use, put itemized behind your own HTTPS reverse proxy and use that public URL.
-- Do not use `https://<your-ha>/api/hassio_ingress/<token>`; the token changes and the QR label will stop working.
+```text
+https://<your-ha>/app/<repo-id>_itemized/go/i/42
+```
+
+Home Assistant opens a fresh Ingress session for that URL, so no published port is required and label deep links open the matching item. The `<repo-id>_itemized` slug is assigned by Supervisor and can differ between installations.
+
+Set the advanced `base_url` option only when you need a canonical URL:
+
+- For labels printed from a LAN browser that must resolve remotely, set your Nabu Casa or HTTPS reverse-proxy URL.
+- For direct LAN-only use in `local` mode, publish the optional port and use `http://homeassistant.local:8080` (or the host's LAN address).
+- Do not use `https://<your-ha>/api/hassio_ingress/<token>`; the token changes and the label will stop working.
+
+A non-empty `base_url` overrides itemized's own Base URL setting and makes that field read-only. Leave it empty to use the panel URL.
 
 `X-Ingress-Path` handling stays enabled automatically, so the sidebar panel keeps working at whatever Ingress prefix Home Assistant assigns.
 
 ### Optional direct port
 
-The App declares `8080/tcp` but leaves it unmapped by default. Map it in the App's network settings when you need:
+The App declares `8080/tcp` but leaves it unmapped by default. Ingress and the default Home Assistant label URLs do not need it.
 
-- a stable LAN URL for QR labels,
-- direct scanning from phones that do not use the Home Assistant app, or
-- API access from the `itemized-hass` integration or other clients.
+In `home_assistant` mode, a published port is useful for Bearer-token API clients only: requests from non-Supervisor peers cannot supply trusted Home Assistant identity, so the UI over the direct port returns 403. Use the sidebar for the UI.
 
-Ingress remains available whether or not the port is published.
+In `local` mode, a published port provides the direct itemized UI and is useful for LAN clients that do not use the Home Assistant app. Ingress remains available whether or not the port is published.
 
 ### Reverse proxy
 
-If a reverse proxy terminates TLS in front of the published port, set `trust_proxy: true`. Do not enable it when clients can reach the published port directly, because forwarded headers could then be spoofed.
+In `local` mode, if a reverse proxy terminates TLS in front of the published port, set `trust_proxy: true`. Do not enable it when clients can reach the published port directly, because forwarded headers could then be spoofed.
+
+Home Assistant mode always sets `TRUST_PROXY=true` so itemized can use HA Core's forwarded host and protocol for the app-panel URL. This does not weaken Home Assistant identity: auth headers are trusted only from the Supervisor peer.
 
 The App does not bundle a reverse proxy or TLS termination.
 
@@ -79,11 +98,11 @@ The App does not bundle a reverse proxy or TLS termination.
 
 The separate [`itemized-hass`](https://github.com/itemizedapp/itemized-hass) custom integration adds sensors, a calendar, a two-way shopping list, and Assist actions. It talks to the itemized API, not to Home Assistant Ingress.
 
-1. Enable the optional port and give the App a stable LAN address, or expose it through your own HTTPS reverse proxy.
-2. In itemized, open **Settings -> API Tokens** and create a personal token beginning with `itm_`.
+1. In itemized, open **Settings -> API Tokens** and create a personal token beginning with `itm_`. In Home Assistant mode, an administrator must have opened the App first so an itemized admin exists.
+2. In Home Assistant, use the App's internal Docker-network URL, for example `http://<slug-with-dashes>:8080` (such as `http://727c692a-itemized:8080`), or publish the optional port / expose a reverse proxy if the integration runs outside the Home Assistant network.
 3. Install `itemized-hass` (HACS or manual) and add the **Itemized** integration with:
-   - **Server URL**: the durable itemized URL, for example `http://homeassistant.local:8080`
-   - **Personal API Token**: the token from step 2
+   - **Server URL**: the internal URL, or the published LAN/HTTPS URL
+   - **Personal API Token**: the token from step 1
    - **Verify SSL certificate**: keep enabled unless you use a trusted self-signed certificate
 4. Leave `config_entry_id` empty when exactly one itemized server is configured.
 
@@ -97,9 +116,11 @@ Upstream itemized migrations run automatically on startup. Back up `/data/itemiz
 
 ## Troubleshooting
 
-- **I have to log in again after restarting or updating Home Assistant.** Ingress tokens rotate and itemized scopes its session cookie to the exact Ingress path. A rotated token means a new cookie path, so log in again. This is expected.
-- **The sidebar panel is missing.** Confirm the App is running, then refresh Home Assistant. The panel is available to non-administrators (`panel_admin: false`), but itemized login is still required.
-- **Printed QR labels point somewhere wrong.** Correct `base_url`. It must be a durable LAN or public URL, never an Ingress URL.
+- **I have to log in again after restarting or updating Home Assistant.** This applies to `local` mode: Ingress tokens rotate and itemized scopes its session cookie to the exact Ingress path. Home Assistant mode is stateless and does not have this problem.
+- **The sidebar panel is missing.** Confirm the App is running and that your Home Assistant user can access it, then refresh Home Assistant. In Home Assistant mode there is no separate itemized login.
+- **The direct port shows 403.** In `home_assistant` mode the UI must be opened from the sidebar; the published port only accepts Bearer API tokens. Switch to `local` if you need the direct UI.
+- **Printed QR labels point somewhere wrong.** Leave `base_url` empty for the stable Home Assistant panel URL, or set a canonical LAN/HTTPS URL. Never use an Ingress token URL.
+- **An upgrade changed how I sign in.** Releases with Home Assistant mode default to `auth_mode: home_assistant`; set `auth_mode: local` to restore itemized login. The database is preserved.
 - **The App is unhealthy.** Check the App log. Docker's inherited health check uses the `/up` endpoint.
 
 ## Development
@@ -122,12 +143,25 @@ Run the Docker smoke test (Linux/amd64, free port `18080` by default):
 tests/smoke.sh
 ```
 
-The smoke test builds the wrapper, checks `/up`, verifies that an `X-Ingress-Path` request renders the matching `itemized-base-path` meta tag, and confirms that `/data/itemized.db` persists in the mounted data directory. Override `SMOKE_PORT` or `IMAGE` if needed.
+The smoke test builds the wrapper, checks `/up` and the local-mode Ingress meta tag, then runs Home Assistant mode with a trusted test peer and asserts header authentication plus the slug-derived `https://<host>/app/<slug>` label URL. It also confirms that `/data/itemized.db` persists. Override `SMOKE_PORT`, `IMAGE`, or `PLATFORM` if needed.
+
+To test Home Assistant mode before upstream publishes a release, build the local `itemized` checkout and point the wrapper at it:
+
+```sh
+docker build -t itemized:dev ../itemized
+BUILD_FROM=itemized:dev tests/smoke.sh
+```
 
 Run the same checks CI runs:
 
 ```sh
-shellcheck itemized/rootfs/usr/local/bin/run.sh tests/run-launcher-tests.sh tests/exec-stub.sh tests/smoke.sh
+shellcheck \
+  itemized/rootfs/usr/local/bin/run.sh \
+  tests/run-launcher-tests.sh \
+  tests/exec-stub.sh \
+  tests/curl-stub.sh \
+  tests/curl-fail.sh \
+  tests/smoke.sh
 hadolint itemized/Dockerfile
 tests/run-launcher-tests.sh
 ```
