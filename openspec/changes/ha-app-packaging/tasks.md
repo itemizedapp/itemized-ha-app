@@ -35,7 +35,7 @@
 - [x] 5.1 Add `scripts/update-release-metadata.sh` that sets `itemized/config.yaml` `version`, rewrites both `itemized/build.yaml` base image tags, and prepends a dated `## [<version>]` entry to `itemized/CHANGELOG.md`, then verify it against a temporary copy for `1.6.0` and `1.6.1` and confirm only the intended lines change.
 - [x] 5.2 Add version validation and upstream image verification to `.github/workflows/release.yaml` (`repository_dispatch` type `itemized-release` with `client_payload.version` and `workflow_dispatch` with a `version` input), rejecting non-`X.Y.Z` values and missing `ghcr.io/itemizedapp/itemized:<version>` images, then verify the job fails for an invalid version and a nonexistent version without touching files.
 - [x] 5.3 Configure the release workflow to build and push `ghcr.io/itemizedapp/itemized-ha-app:<version>` and `:latest` for `linux/amd64` and `linux/arm64` before the metadata step, with a single-arch smoke build first and `io.hass.*`/OCI labels, then verify the workflow ordering in the YAML and confirm the first real run publishes both manifests.
-- [ ] 5.4 Add the metadata commit and pull-request step using `RELEASE_PR_TOKEN` (contents and pull-requests write) with the deterministic branch `release/v<version>`, then verify a `workflow_dispatch` run opens or updates exactly one release PR and does not commit directly to `main`.
+- [x] 5.4 Add the metadata commit and pull-request step using `RELEASE_PR_TOKEN` (contents and pull-requests write) with the deterministic branch `release/v<version>`, then verify a `workflow_dispatch` or `repository_dispatch` run opens or updates exactly one release PR and does not commit directly to `main`.
 - [x] 5.5 Document in `README.md` the exact `itemized` release step using `repository_dispatch` with event type `itemized-release`, the target repository, the `client_payload.version`, and the required fine-grained token scope, then verify the snippet matches the workflow trigger and can be copied as-is.
 - [x] 5.6 Document the release prerequisites (`RELEASE_PR_TOKEN`, `packages: write`, public GHCR package, stable SemVer only), then verify each referenced secret or setting appears in the workflow and README checklist.
 
@@ -45,7 +45,7 @@
 - [x] 6.2 Run the release workflow manually for `1.6.0` before announcing the repository, then verify `docker buildx imagetools inspect ghcr.io/itemizedapp/itemized-ha-app:1.6.0` reports both `linux/amd64` and `linux/arm64` and `:latest` points at the same release.
 - [x] 6.3 Set the `itemized-ha-app` GHCR package visibility to public, then verify an unauthenticated `docker pull ghcr.io/itemizedapp/itemized-ha-app:1.6.0` succeeds.
 - [x] 6.4 Merge the release pull request, add the repository to a Home Assistant OS instance, install Itemized, and verify the initial `1.6.0` local-auth install: the sidebar panel opens through Ingress, itemized login is required, `/up` is healthy, and the database survives an App restart.
-- [ ] 6.5 Configure the upstream `itemized` secret and dispatch step, trigger a test release dispatch, and verify `itemized-ha-app` starts a release run with the expected version.
+- [x] 6.5 Configure the upstream `itemized` secret and dispatch step, trigger a test release dispatch, and verify `itemized-ha-app` starts a release run with the expected version.
 
 ## 7. Home Assistant authentication mode
 
@@ -55,8 +55,8 @@
 - [x] 7.4 Extend `tests/run-launcher-tests.sh` and fixtures for the default HA mode, local mode, advanced `base_url`, forced `TRUST_PROXY`, slug-discovery success/failure via a `CURL` stub, and invalid `auth_mode`; verify every case passes.
 - [x] 7.5 Extend `tests/smoke.sh` to keep the local-mode `/up` and Ingress-prefix checks and add a Home Assistant mode path: trusted test peer with `HA_TRUSTED_PROXIES`, header authentication, and a slug-derived `/app/<slug>` label URL; verify on `linux/amd64` and the local architecture.
 - [x] 7.6 Update `README.md`, `itemized/DOCS.md`, and translations for the default Home Assistant sign-in, the first-admin bootstrap, switching to `local`, the advanced `base_url`/canonical-URL guidance, the internal `<slug-with-dashes>:8080` API URL, and the optional-port behavior in each auth mode. Include the upgrade note that existing installs move to HA mode while keeping `/data`.
-- [ ] 7.7 Run the full local lint stack (`actionlint`, YAML parse, ShellCheck, Hadolint, launcher tests, smoke tests, add-on linter) and confirm the workflows remain green.
-- [ ] 7.8 Ship both projects together: once the upstream `itemized` release containing `AUTH_MODE`/`HA_APP_SLUG` exists, run the release workflow, verify both architecture manifests, the `latest` tag, and the metadata PR, ensure the generated changelog entry calls out the new `auth_mode: home_assistant` default, then update the HA install and confirm no itemized login is required and printed labels deep-link through `/app/<slug>`. This also completes task 5.4.
+- [x] 7.7 Run the full local lint stack (`actionlint`, YAML parse, ShellCheck, Hadolint, launcher tests, smoke tests, add-on linter) and confirm the workflows remain green.
+- [ ] 7.8 Ship both projects together: once the upstream `itemized` release containing `AUTH_MODE`/`HA_APP_SLUG` exists, run the release workflow, verify both architecture manifests, the `latest` tag, and the metadata PR, ensure the generated changelog entry calls out the new `auth_mode: home_assistant` default, then update the HA install and confirm no itemized login is required and printed labels deep-link through `/app/<slug>`.
 
 ## Workflow follow-up
 
