@@ -57,6 +57,7 @@
 - [x] 7.6 Update `README.md`, `itemized/DOCS.md`, and translations for the default Home Assistant sign-in, the first-admin bootstrap, switching to `local`, the advanced `base_url`/canonical-URL guidance, the internal `<slug-with-dashes>:8080` API URL, and the optional-port behavior in each auth mode. Include the upgrade note that existing installs move to HA mode while keeping `/data`.
 - [x] 7.7 Run the full local lint stack (`actionlint`, YAML parse, ShellCheck, Hadolint, launcher tests, smoke tests, add-on linter) and confirm the workflows remain green.
 - [ ] 7.8 Ship both projects together: once the upstream `itemized` release containing `AUTH_MODE`/`HA_APP_SLUG` exists, run the release workflow, verify both architecture manifests, the `latest` tag, and the metadata PR, ensure the generated changelog entry calls out the new `auth_mode: home_assistant` default, then update the HA install and confirm no itemized login is required and printed labels deep-link through `/app/<slug>`.
+- [ ] 7.9 Remove the empty `base_url` default from `itemized/config.yaml` so Supervisor's `url?` validation accepts a fresh install, keep the option optional in the schema and UI, and verify the add-on linter plus a clean start with no `base_url` key.
 
 ## Workflow follow-up
 

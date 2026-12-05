@@ -19,6 +19,10 @@ Wrapper image rebuilt against itemized 1.6.1.
 - Existing installs switch to `auth_mode: home_assistant` on upgrade; set `auth_mode: local` to restore itemized login. Data in `/data` is preserved.
 - The optional published port now serves Bearer-token API clients in Home Assistant mode; use the sidebar for the UI.
 
+### Fixed
+
+- Fresh installs no longer fail with `Invalid configuration: expected a URL`; the optional `base_url` no longer has an empty-string default.
+
 ### Upstream
 
 - Packages itemized [1.6.1](https://github.com/itemizedapp/itemized/releases/tag/v1.6.1).

@@ -74,7 +74,7 @@ The App SHALL expose only `auth_mode`, `base_url`, and `trust_proxy` as user-edi
 
 #### Scenario: Default options
 - **WHEN** the App is installed with default configuration
-- **THEN** `auth_mode` is `home_assistant`, `base_url` is an empty advanced URL, and `trust_proxy` is `false`
+- **THEN** `auth_mode` is `home_assistant`, `base_url` is unset (an optional advanced URL), and `trust_proxy` is `false`
 
 #### Scenario: Local authentication opt-in
 - **WHEN** a user selects `auth_mode: local`

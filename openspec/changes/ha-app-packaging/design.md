@@ -82,7 +82,7 @@ Tests point `OPTIONS_FILE` at a fixture, `ITEMIZED_EXEC` at a stub that prints t
 - `image: ghcr.io/itemizedapp/itemized-ha-app` with `version: 1.6.0`; the Supervisor pulls `ghcr.io/itemizedapp/itemized-ha-app:1.6.0`.
 - `arch: [amd64, aarch64]`; `build.yaml` maps `aarch64` to the upstream `linux/arm64` image through Docker platform selection.
 - `auth_mode: list(home_assistant|local)` with default `home_assistant`. Home Assistant is the identity source in the default mode; `local` is the opt-in escape hatch for direct-port, non-HA, or troubleshooting use.
-- `base_url: url?` is advanced and empty by default. Empty leaves slug-derived HA panel URLs in control; a value pins labels to a canonical LAN/public URL and makes itemized's own Base URL setting read-only.
+- `base_url: url?` is advanced and unset by default (no empty-string default, which Supervisor's URL validator rejects). Unset leaves slug-derived HA panel URLs in control; a value pins labels to a canonical LAN/public URL and makes itemized's own Base URL setting read-only.
 - `trust_proxy: bool` remains for local mode. Home Assistant mode forces `TRUST_PROXY=true` because itemized needs Supervisor/HA Core's forwarded host and protocol to derive the app-panel URL.
 - `ports: {"8080/tcp": null}` plus `ports_description` so the port is opt-in and labeled. In HA mode the direct port only serves Bearer API tokens from non-Supervisor peers; the UI remains available through Ingress.
 - `panel_admin: false` so household members who are not HA administrators can open the sidebar panel. In HA mode itemized accepts the Home Assistant user; in local mode itemized enforces its own login.
