@@ -1,0 +1,4 @@
+{
+  "base_url": "https://example.com/p$(touch CONTROL_FILE_PLACEHOLDER);`echo pwned`;\"quoted\"",
+  "trust_proxy": "true"
+}

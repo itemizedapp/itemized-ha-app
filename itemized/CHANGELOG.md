@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to the Itemized Home Assistant App are documented here.
+
+This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
+
+## [1.6.0] - 2026-12-05
+
+Initial release.
+
+### Added
+
+- One-click Home Assistant App repository with a sidebar Ingress panel.
+- Thin multi-arch wrapper image for `linux/amd64` and `linux/arm64` built from `ghcr.io/itemizedapp/itemized:1.6.0`.
+- Optional `base_url` for durable printed QR labels and `trust_proxy` for reverse-proxy deployments.
+- Optional `8080/tcp` port for LAN access, QR scanning, and external API clients.
+- Persistent SQLite storage at `/data/itemized.db`.
+- Launcher tests and a Docker smoke test for the health endpoint, Ingress base path, and database persistence.
+
+### Upstream
+
+- Packages itemized [1.6.0](https://github.com/itemizedapp/itemized/releases/tag/v1.6.0).

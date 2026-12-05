@@ -1,0 +1,25 @@
+name: Itemized
+version: "1.6.0"
+slug: itemized
+description: Self-hosted household inventory and expiration tracker
+url: https://github.com/itemizedapp/itemized
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/itemizedapp/itemized-ha-app
+init: false
+ingress: true
+ingress_port: 8080
+panel_icon: mdi:package-variant-closed
+panel_title: Itemized
+panel_admin: false
+ports:
+  8080/tcp: null
+ports_description:
+  8080/tcp: Optional direct access for LAN clients, QR scanning, and external API use
+options:
+  base_url: ""
+  trust_proxy: false
+schema:
+  base_url: url?
+  trust_proxy: bool
