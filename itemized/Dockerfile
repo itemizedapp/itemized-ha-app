@@ -1,5 +1,5 @@
-# hadolint ignore=DL3006
 ARG BUILD_FROM=ghcr.io/itemizedapp/itemized:1.6.0
+# hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
 LABEL org.opencontainers.image.title="Itemized Home Assistant App" \
