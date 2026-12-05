@@ -4,6 +4,25 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.6.1] - 2026-12-05
+
+Wrapper image rebuilt against itemized 1.6.1.
+
+### Added
+
+- Home Assistant authentication mode, defaulting to `auth_mode: home_assistant`: Home Assistant users are signed in from Supervisor headers, with no separate itemized setup.
+- Stable `/app/<slug>` QR label URLs so printed labels do not depend on rotating Ingress tokens.
+- Advanced `base_url` override for canonical LAN or Nabu Casa/HTTPS label URLs.
+
+### Changed
+
+- Existing installs switch to `auth_mode: home_assistant` on upgrade; set `auth_mode: local` to restore itemized login. Data in `/data` is preserved.
+- The optional published port now serves Bearer-token API clients in Home Assistant mode; use the sidebar for the UI.
+
+### Upstream
+
+- Packages itemized [1.6.1](https://github.com/itemizedapp/itemized/releases/tag/v1.6.1).
+
 ## [1.6.0] - 2026-12-05
 
 Initial release.
