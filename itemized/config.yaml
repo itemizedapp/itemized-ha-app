@@ -8,6 +8,7 @@ arch:
   - aarch64
 image: ghcr.io/itemizedapp/itemized-ha-app
 init: false
+backup: cold
 ingress: true
 ingress_port: 8080
 panel_icon: mdi:package-variant-closed

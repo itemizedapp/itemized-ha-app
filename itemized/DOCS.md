@@ -62,14 +62,30 @@ If a reverse proxy terminates TLS in front of the published port in `local` mode
 
 The separate [`itemized-hass`](https://github.com/itemizedapp/itemized-hass) integration adds sensors, a calendar, a two-way shopping list, and Assist actions. It talks to the itemized API, not to Ingress.
 
+### 1. Install `itemized-hass`
+
+- **HACS (recommended):** Open `https://my.home-assistant.io/redirect/hacs_repository/?owner=itemizedapp&repository=itemized-hass&category=integration` (or add `itemizedapp/itemized-hass` as a custom integration repository in HACS), download **Itemized**, and restart Home Assistant.
+- **Manual:** Copy `custom_components/itemized` per the [`itemized-hass`](https://github.com/itemizedapp/itemized-hass) README and restart Home Assistant.
+
+### 2. Automatic local-App detection and browser pairing (recommended)
+
+1. In `home_assistant` mode, ensure a Home Assistant administrator has opened the **Itemized** App from the sidebar at least once so an itemized admin exists.
+2. Open **Settings -> Devices & services -> Add integration** and choose **Itemized**.
+3. `itemized-hass` automatically detects the running local Itemized App and offers a **Local Itemized App** option (no internal hostname or published port required).
+4. Follow the one-click browser pairing link (opening `/app/<slug>/pair/<code>` in Itemized) to approve the connection and complete setup automatically.
+
+### Manual setup fallback
+
+For older servers, external servers, REST sensors, or manual configuration:
+
 1. In itemized, open **Settings -> API Tokens** and create a personal token beginning with `itm_`. In Home Assistant mode, an administrator must have opened the App first so an itemized admin exists.
-2. Use the App's internal Docker-network URL, for example `http://<slug-with-dashes>:8080` (such as `http://727c692a-itemized:8080`), or a published LAN/HTTPS URL if the integration runs outside the Home Assistant network.
+2. Use the App's internal Docker-network URL, for example `http://<slug-with-dashes>:8080` (such as `http://727c692a-itemized:8080`), or a published LAN/HTTPS URL if the integration runs outside the Home Assistant network. Do not use an Ingress (`/api/hassio_ingress/...`) or panel (`/app/...`) URL.
 3. Add the **Itemized** integration with the server URL and personal API token.
 4. Keep **Verify SSL certificate** enabled unless you use a trusted self-signed certificate.
 
 ## Data and backups
 
-The SQLite database is stored at `/data/itemized.db`. Home Assistant includes App `/data` in its backups. You can also copy the file while the App is stopped.
+The SQLite database is stored at `/data/itemized.db`. Home Assistant includes App `/data` in its backups, and the App configures `backup: cold` so Home Assistant briefly stops Itemized while archiving `/data` to capture a clean SQLite WAL snapshot. You can also copy the file while the App is stopped.
 
 Upstream itemized migrations run automatically on startup. Back up `/data/itemized.db` before downgrading, because migrations may not be reversible.
 

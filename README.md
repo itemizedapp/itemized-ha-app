@@ -1,6 +1,7 @@
 # Itemized for Home Assistant
 
 [![Open your Home Assistant instance and show the App repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fitemizedapp%2Fitemized-ha-app)
+[![Open your Home Assistant instance and open the Itemized integration repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=itemizedapp&repository=itemized-hass&category=integration)
 [![Open your Home Assistant instance and start setting up the Itemized integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=itemized)
 
 A first-party Home Assistant App (add-on) that packages [itemized](https://github.com/itemizedapp/itemized), the self-hosted household inventory and expiration tracker, for one-click installation on Home Assistant OS.
@@ -98,19 +99,31 @@ The App does not bundle a reverse proxy or TLS termination.
 
 The separate [`itemized-hass`](https://github.com/itemizedapp/itemized-hass) custom integration adds sensors, a calendar, a two-way shopping list, and Assist actions. It talks to the itemized API, not to Home Assistant Ingress.
 
-1. In itemized, open **Settings -> API Tokens** and create a personal token beginning with `itm_`. In Home Assistant mode, an administrator must have opened the App first so an itemized admin exists.
-2. In Home Assistant, use the App's internal Docker-network URL, for example `http://<slug-with-dashes>:8080` (such as `http://727c692a-itemized:8080`), or publish the optional port / expose a reverse proxy if the integration runs outside the Home Assistant network.
-3. Install `itemized-hass` (HACS or manual) and add the **Itemized** integration with:
-   - **Server URL**: the internal URL, or the published LAN/HTTPS URL
-   - **Personal API Token**: the token from step 1
-   - **Verify SSL certificate**: keep enabled unless you use a trusted self-signed certificate
-4. Leave `config_entry_id` empty when exactly one itemized server is configured.
+### 1. Install `itemized-hass` (HACS or manual)
 
-The integration badge at the top of this README starts that flow.
+- **HACS (recommended):** If you have HACS installed, click the HACS badge at the top of this README (or open `https://my.home-assistant.io/redirect/hacs_repository/?owner=itemizedapp&repository=itemized-hass&category=integration`), download **Itemized**, and restart Home Assistant.
+- **Manual:** Follow the manual `custom_components/itemized` installation instructions in [`itemized-hass`](https://github.com/itemizedapp/itemized-hass) and restart Home Assistant.
+
+### 2. Pair with automatic local-App detection and browser pairing (recommended)
+
+1. In `home_assistant` mode, make sure a Home Assistant administrator has opened the **Itemized** App from the sidebar at least once so an itemized admin exists.
+2. Click the **Add integration** badge at the top of this README (or go to **Settings -> Devices & services -> Add integration -> Itemized**).
+3. `itemized-hass` automatically detects the running local Itemized App and offers a **Local Itemized App** option (no manual Docker hostname or published port required).
+4. Select the local App and follow the one-click browser pairing link (opening `/app/<slug>/pair/<code>` in Itemized) to approve the connection—no manual API token copy is needed.
+
+### Manual API-token fallback
+
+For older servers, external servers, REST sensors, or if you prefer a manual token:
+
+1. In itemized, open **Settings -> API Tokens** and create a personal token beginning with `itm_`. In Home Assistant mode, an administrator must have opened the App first so an itemized admin exists.
+2. Enter **Server URL** using the App's internal Docker-network URL `http://<slug-with-dashes>:8080` (for example `http://727c692a-itemized:8080`), or a published LAN/HTTPS URL if the integration runs outside the Home Assistant network. Do not use a Home Assistant Ingress (`/api/hassio_ingress/...`) or panel (`/app/...`) URL.
+3. Enter **Personal API Token** and keep **Verify SSL certificate** enabled unless you use a trusted self-signed certificate.
+
+Leave `config_entry_id` empty when exactly one itemized server is configured.
 
 ## Data and backups
 
-The database lives at `/data/itemized.db`. Home Assistant includes App `/data` in its backups, so a normal Home Assistant backup captures the itemized database. You can also copy the file while the App is stopped.
+The database lives at `/data/itemized.db`. The App configures `backup: cold`, so Home Assistant briefly stops Itemized while archiving `/data` to capture a consistent SQLite WAL snapshot. You can also copy the file while the App is stopped.
 
 Upstream itemized migrations run automatically on startup. Back up `/data/itemized.db` before downgrading, because migrations may not be reversible.
 
