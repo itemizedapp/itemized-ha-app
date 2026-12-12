@@ -1,4 +1,4 @@
-# Itemized for Home Assistant
+# Itemized Home Assistant App
 
 [![Open your Home Assistant instance and show the App repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fitemizedapp%2Fitemized-ha-app)
 [![Open your Home Assistant instance and open the Itemized integration repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=itemizedapp&repository=itemized-hass&category=integration)
