@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.12.0] - 2026-12-13
+
+1.12.0 streamlines shopping-mode Put Away and hardens Consume All. Put Away now lists committed items in first-printed barcode order, adds a **Default Location** action so you can clear default-location items individually, and keeps freezer expiration dates consistent when you set or change locations. Consume All now performs its updates, counts, and undo snapshot inside a single transaction so results stay correct under concurrent edits. This release has no database migrations or new required configuration.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.12.0](https://github.com/itemizedapp/itemized/releases/tag/v1.12.0).
+
 ## [1.11.1] - 2026-12-13
 
 1.11.1 adds a **Consume All** bulk action so you can clear out every unconsumed unit of the selected products in one step, complete with a confirmation summary and full batch **Undo**. The bulk action bars on product list and product detail views are now unified with consistent menus, icons, mobile sheets, and floating error toasts. This release has no database migrations or new required configuration.
