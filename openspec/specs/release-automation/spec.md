@@ -9,7 +9,7 @@ Defines the CI and release automation that validates the App repository and publ
 
 
 ### Requirement: Pull request and push validation
-The repository SHALL run lint checks on pushes and pull requests that validate repository and App YAML, ShellCheck the launcher, Hadolint the Dockerfile, run launcher tests, and lint the App with the Home Assistant add-on linter.
+The repository SHALL run lint checks on pushes and pull requests that validate repository and App YAML, ShellCheck the launcher and release metadata scripts, Hadolint the Dockerfile, run launcher and metadata script tests, and lint the App with the Home Assistant add-on linter.
 
 #### Scenario: Invalid YAML is rejected
 - **WHEN** a pull request changes `repository.yaml`, `config.yaml`, `build.yaml`, or a translation file into invalid YAML
@@ -65,22 +65,30 @@ The release workflow SHALL build and push the multi-arch wrapper image `ghcr.io/
 - **THEN** any version visible in `config.yaml` already has a matching published wrapper image
 
 ### Requirement: Release metadata synchronization
-After a successful image push, the release workflow SHALL set the `version` in the App definition, update every `build.yaml` base image reference to the same upstream version, and prepend a release entry to the App changelog.
+After a successful image push, the release workflow SHALL set the `version` in the App definition, update every `build.yaml` base image reference and the `Dockerfile` default `BUILD_FROM` argument to the same upstream version, and prepend a release entry to the App changelog populated with the upstream GitHub Release summary and `### Upgrade notes` when available (falling back to a minimal wrapper-rebuild entry when upstream notes are unavailable).
 
 #### Scenario: Metadata reflects the release
 - **WHEN** the release workflow finishes successfully
-- **THEN** `itemized/config.yaml` contains the new version, both `build.yaml` architectures reference `ghcr.io/itemizedapp/itemized:<version>`, and `itemized/CHANGELOG.md` has a new top entry
+- **THEN** `itemized/config.yaml` contains the new version, both `build.yaml` architectures and `itemized/Dockerfile` default `ARG BUILD_FROM` reference `ghcr.io/itemizedapp/itemized:<version>`, and `itemized/CHANGELOG.md` has a new top entry
+
+#### Scenario: Upstream notes populate App changelog
+- **WHEN** upstream GitHub Release notes for `v<version>` are available with a summary and `### Upgrade notes`
+- **THEN** `itemized/CHANGELOG.md` includes the upstream summary, `### Upgrade notes`, and an upstream release link
+
+#### Scenario: Missing upstream notes fall back cleanly
+- **WHEN** upstream GitHub Release notes are unavailable or empty
+- **THEN** `itemized/CHANGELOG.md` falls back to the minimal wrapper-rebuild entry without failing the release
 
 #### Scenario: Wrapper image tag matches the App version
 - **WHEN** a user installs or updates the App at version `1.6.0`
 - **THEN** the wrapper image tag pulled is `1.6.0`
 
 ### Requirement: Reviewable release pull request
-The default release path SHALL open a pull request containing the metadata and changelog changes rather than committing directly to the default branch, and the required token permissions SHALL be documented.
+The default release path SHALL open a pull request containing the metadata, Dockerfile default, and changelog changes rather than committing directly to the default branch, and the required token permissions SHALL be documented.
 
 #### Scenario: Release PR is opened
 - **WHEN** the wrapper image push succeeds
-- **THEN** the workflow opens a pull request against the default branch with the version, build, and changelog updates
+- **THEN** the workflow opens a pull request against the default branch with the version, build, Dockerfile default, and changelog updates
 
 #### Scenario: Maintainer reviews before users update
 - **WHEN** the release pull request is open but not merged

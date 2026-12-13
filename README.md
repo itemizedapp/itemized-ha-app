@@ -144,10 +144,11 @@ Build the wrapper locally (the base image is public):
 docker build -t itemized-ha-app:dev itemized
 ```
 
-Run the launcher contract tests without Docker:
+Run the launcher and metadata script contract tests without Docker:
 
 ```sh
 tests/run-launcher-tests.sh
+tests/run-metadata-tests.sh
 ```
 
 Run the Docker smoke test (Linux/amd64, free port `18080` by default):
@@ -170,13 +171,16 @@ Run the same checks CI runs:
 ```sh
 shellcheck \
   itemized/rootfs/usr/local/bin/run.sh \
+  scripts/update-release-metadata.sh \
   tests/run-launcher-tests.sh \
+  tests/run-metadata-tests.sh \
   tests/exec-stub.sh \
   tests/curl-stub.sh \
   tests/curl-fail.sh \
   tests/smoke.sh
 hadolint itemized/Dockerfile
 tests/run-launcher-tests.sh
+tests/run-metadata-tests.sh
 ```
 
 ## Releases
@@ -185,7 +189,7 @@ The release workflow publishes the multi-arch wrapper image before it changes th
 
 1. Validate the version (`X.Y.Z` only) and verify `ghcr.io/itemizedapp/itemized:<version>` exists.
 2. Build and push `ghcr.io/itemizedapp/itemized-ha-app:<version>` and `:latest` for `linux/amd64` and `linux/arm64`.
-3. Update `itemized/config.yaml`, `itemized/build.yaml`, and `itemized/CHANGELOG.md`.
+3. Update `itemized/config.yaml`, `itemized/build.yaml`, `itemized/Dockerfile`, and `itemized/CHANGELOG.md` (pulling the upstream release summary and upgrade notes when available).
 4. Open a pull request from `release/v<version>` for review.
 
 ### Trigger a release manually

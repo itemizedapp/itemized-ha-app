@@ -37,7 +37,9 @@ jobs:
         run: |
           shellcheck \
             itemized/rootfs/usr/local/bin/run.sh \
+            scripts/update-release-metadata.sh \
             tests/run-launcher-tests.sh \
+            tests/run-metadata-tests.sh \
             tests/exec-stub.sh \
             tests/curl-stub.sh \
             tests/curl-fail.sh \
@@ -50,6 +52,9 @@ jobs:
 
       - name: Launcher tests
         run: tests/run-launcher-tests.sh
+
+      - name: Metadata script tests
+        run: tests/run-metadata-tests.sh
 
       - name: Home Assistant App linter
         uses: frenck/action-addon-linter@v2

@@ -109,9 +109,32 @@ jobs:
           [[ "$inspect" == *"linux/arm64"* ]]
           docker buildx imagetools inspect "${APP_IMAGE}:latest" >/dev/null
 
+      - name: Fetch upstream release notes
+        id: upstream-notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes_file="${RUNNER_TEMP}/upstream-notes.md"
+          if ! gh api "repos/itemizedapp/itemized/releases/tags/v${VERSION}" --jq '.body // ""' > "$notes_file" 2>/dev/null \
+            || ! grep -q '[^[:space:]]' "$notes_file"; then
+            curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/itemizedapp/itemized/releases/tags/v${VERSION}" \
+              | jq -r '.body // ""' > "$notes_file" 2>/dev/null || rm -f "$notes_file"
+          fi
+          if [ -f "$notes_file" ] && grep -q '[^[:space:]]' "$notes_file"; then
+            echo "path=${notes_file}" >> "$GITHUB_OUTPUT"
+            echo "Fetched upstream release notes for v${VERSION}"
+          else
+            rm -f "$notes_file"
+            echo "::warning::Could not fetch upstream release notes for v${VERSION}; using fallback changelog entry"
+          fi
+
       - name: Update App version, build sources, and changelog
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          UPSTREAM_NOTES_FILE: ${{ steps.upstream-notes.outputs.path }}
         run: scripts/update-release-metadata.sh "$VERSION"
 
       - name: Open release pull request
@@ -132,5 +155,6 @@ jobs:
           add-paths: |
             itemized/config.yaml
             itemized/build.yaml
+            itemized/Dockerfile
             itemized/CHANGELOG.md
           delete-branch: true
