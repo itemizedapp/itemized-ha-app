@@ -4,6 +4,18 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.11.1] - 2026-12-13
+
+1.11.1 adds a **Consume All** bulk action so you can clear out every unconsumed unit of the selected products in one step, complete with a confirmation summary and full batch **Undo**. The bulk action bars on product list and product detail views are now unified with consistent menus, icons, mobile sheets, and floating error toasts. This release has no database migrations or new required configuration.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+
+### Upstream
+
+- Packages itemized [1.11.1](https://github.com/itemizedapp/itemized/releases/tag/v1.11.1).
+
 ## [1.11.0] - 2026-12-12
 
 Wrapper image rebuilt against itemized 1.11.0.
