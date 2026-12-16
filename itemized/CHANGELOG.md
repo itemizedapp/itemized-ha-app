@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.14.0] - 2026-12-16
+
+1.14.0 unifies Quick Search so it opens in one tap from the mobile header or via `Cmd+K` / `Ctrl+K` / `/` on desktop, adds an opt-in **Also set as default location** toggle to Put Away and immediate Purchase, and clarifies **Item Price** vs. **Unit Price** terminology across purchase, cart, and item edit forms. The included migration renames the cart's item price column automatically, and REST API consumers should note the field renames described below.
+
+### Upgrade notes
+
+- SQLite migration `019_rename_item_price_cents.sql` automatically renames `shopping_cart_items.unit_price_cents` to `item_price_cents` with no data loss. REST API breaking changes: shopping cart and receipt matching/apply payloads rename `unit_price_cents` to `item_price_cents`, and `ShoppingCheaperStore.compared_by` renames `"package_price"` to `"item_price"`.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+- **No new required environment variables.** Pull the new image or replace the binary and restart.
+
+### Upstream
+
+- Packages itemized [1.14.0](https://github.com/itemizedapp/itemized/releases/tag/v1.14.0).
+
 ## [1.13.0] - 2026-12-14
 
 1.13.0 adds count-based package measurements so you can record piece-count sizes such as `12 ct` eggs or `36 ct` pods, then compare normalized per-count unit prices and cross-store deal hints. `Scan → Purchase` now offers one-tap shortcuts for recent barcode-less products like leftovers and produce, and Demo Mode includes a new `Leftovers` product that shows custom per-item names. Product data upgrades automatically through the additive `018_count_measurement` migration; no manual steps are required.
