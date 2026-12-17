@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.14.1] - 2026-12-17
+
+This patch release improves receipt matching for item-level discounts and Costco `/<sku>` instant savings, renames the in-app documentation view to **User Guide** while keeping contextual **Help** one tap away, and puts **Put Away Immediately** first in the **Scan → Purchase** destination toggle. No database migrations or new required configuration are included.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.14.1](https://github.com/itemizedapp/itemized/releases/tag/v1.14.1).
+
 ## [1.14.0] - 2026-12-16
 
 1.14.0 unifies Quick Search so it opens in one tap from the mobile header or via `Cmd+K` / `Ctrl+K` / `/` on desktop, adds an opt-in **Also set as default location** toggle to Put Away and immediate Purchase, and clarifies **Item Price** vs. **Unit Price** terminology across purchase, cart, and item edit forms. The included migration renames the cart's item price column automatically, and REST API consumers should note the field renames described below.
