@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/itemizedapp/itemized:1.14.1
+ARG BUILD_FROM=ghcr.io/itemizedapp/itemized:1.15.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
