@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.17.0] - 2026-12-19
+
+1.17.0 adds single-photo **Image** custom fields with client-side downscaling, variant overrides, thumbnails with a zoom lightbox, and masked click-to-reveal display, and introduces per-item measurements so weighed or measured purchases (such as `1.44 lb` at `$1.99/lb`) can be recorded and tracked across Inventory, Shopping Mode, and receipt matching. Product Detail and the Locations, Categories, and Stores screens now use calmer responsive layouts built on a shared action menu. Two additive SQLite migrations run automatically, and uploaded images are stored beside `itemized.db` (or at `MEDIA_PATH`), with new optional `MEDIA_PATH` and `MEDIA_MAX_FILE_SIZE` environment variables.
+
+### Upgrade notes
+
+- Runs a non-destructive SQLite schema migration adding image metadata and references; adds optional `MEDIA_PATH` and `MEDIA_MAX_FILE_SIZE` environment variables (defaults keep image storage beside `itemized.db`); operators who back up raw `itemized.db` files must also back up `MEDIA_PATH`.
+- Adds an automatic additive SQLite migration for `use_item_measurements` on products and nullable per-item measurement columns on items and shopping cart entries; existing data requires no manual changes.
+- **Home Assistant App impact.** The container image now sets `MEDIA_PATH=/data/media` and the entrypoint creates and chowns that directory inside the existing `/data` volume, so custom field images work in Home Assistant with no wrapper action required and are included in `/data` backups. No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`.
+
+### Upstream
+
+- Packages itemized [1.17.0](https://github.com/itemizedapp/itemized/releases/tag/v1.17.0).
+
 ## [1.16.0] - 2026-12-19
 
 1.16.0 introduces category-scoped custom fields for products, variants, and items, with required-field enforcement, masked sensitive values, and enriched `/api/items` responses that now include variant details, notes, resolved custom fields, and consumption-date filters. Product-scoped custom fields are available while creating products, adding items, and reviewing carts, and populated values now appear inside the Product detail Metadata Summary card. Personal API Tokens can list custom-field definitions but cannot modify them or reveal sensitive values. Two additive SQLite migrations run automatically on upgrade, and this release has no new required configuration.
