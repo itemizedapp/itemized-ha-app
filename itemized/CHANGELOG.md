@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.16.0] - 2026-12-19
+
+1.16.0 introduces category-scoped custom fields for products, variants, and items, with required-field enforcement, masked sensitive values, and enriched `/api/items` responses that now include variant details, notes, resolved custom fields, and consumption-date filters. Product-scoped custom fields are available while creating products, adding items, and reviewing carts, and populated values now appear inside the Product detail Metadata Summary card. Personal API Tokens can list custom-field definitions but cannot modify them or reveal sensitive values. Two additive SQLite migrations run automatically on upgrade, and this release has no new required configuration.
+
+### Upgrade notes
+
+- Adds additive SQLite migrations `020_category_custom_fields.sql` (creating `category_custom_fields`, `product_custom_field_values`, `variant_custom_field_values`, and `item_custom_field_values`) and `021_category_custom_field_required.sql` (adding `required` default `0`); existing databases upgrade automatically with no backfill required.
+- **No new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.16.0](https://github.com/itemizedapp/itemized/releases/tag/v1.16.0).
+
 ## [1.15.0] - 2026-12-18
 
 1.15.0 brings rich price tracking to product detail pages: interactive `3M | 1Y | All` price history charts, unit-anchored shrinkflation trends and deal badges, cross-system unit conversion, and per-store price comparisons. Unit prices now normalize to each product's default measurement unit, and Demo Mode seeds three sample stores with over a year of realistic multi-size purchase history. This release has no database migrations or new required configuration.
