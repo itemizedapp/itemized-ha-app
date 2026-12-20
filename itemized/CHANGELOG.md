@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.17.1] - 2026-12-20
+
+1.17.1 adds privacy-respecting update checks for standalone instances, showing an admin-only update indicator in the sidebar and an **Updates & Version** card in **Settings → Admin → General** backed by an open-source Cloudflare Worker (`workers/updates/`). Update checks are optional and can be disabled with the new `DISABLE_UPDATE_CHECK=true` environment variable; existing setups require no migration or manual changes.
+
+### Upgrade notes
+
+- Adds optional `DISABLE_UPDATE_CHECK=true` environment variable to disable update checks and lock the Admin UI toggle; existing setups require no migration or manual changes.
+- **Home Assistant App impact.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; the container image adds a marker file used to detect Docker installs automatically, and no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.17.1](https://github.com/itemizedapp/itemized/releases/tag/v1.17.1).
+
 ## [1.17.0] - 2026-12-19
 
 1.17.0 adds single-photo **Image** custom fields with client-side downscaling, variant overrides, thumbnails with a zoom lightbox, and masked click-to-reveal display, and introduces per-item measurements so weighed or measured purchases (such as `1.44 lb` at `$1.99/lb`) can be recorded and tracked across Inventory, Shopping Mode, and receipt matching. Product Detail and the Locations, Categories, and Stores screens now use calmer responsive layouts built on a shared action menu. Two additive SQLite migrations run automatically, and uploaded images are stored beside `itemized.db` (or at `MEDIA_PATH`), with new optional `MEDIA_PATH` and `MEDIA_MAX_FILE_SIZE` environment variables.
