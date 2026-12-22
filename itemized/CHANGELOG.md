@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.19.0] - 2026-12-22
+
+1.19.0 makes inventory organization more flexible: categories can now define default storage locations that inherit down subcategories and auto-fill new products across the app, and any product can opt out of due-date tracking without losing its saved rules. It also adds a hardware barcode scanner workflow with a device-local scanner camera preference, focus handling for USB/Bluetooth scanners, and sticky confirmation footers across scan and cart flows. Two additive SQLite migrations run automatically on upgrade.
+
+### Upgrade notes
+
+- Runs automatic SQLite migration `024_category_default_location.sql` to add nullable `default_location_id` to `categories`; existing categories and products require no manual changes.
+- Adds SQLite migration `025_disable_due_date.sql` (`products.disable_due_date INTEGER NOT NULL DEFAULT 0`); existing products keep due-date tracking enabled with no manual steps required.
+- **No new or changed environment variables.** **No Home Assistant App impact.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.19.0](https://github.com/itemizedapp/itemized/releases/tag/v1.19.0).
+
 ## [1.18.0] - 2026-12-22
 
 1.18.0 is a UI polish release focused on faster editing and a more consistent experience across desktop and mobile. You can now drag-and-drop to reorder category custom fields, Store Layout categories, and Label Designer cells, Categories and Locations pages share the app's toolbar filters, modal dialogs, and action menus, and all custom confirmation prompts now use a unified dark-mode-friendly modal. Mobile item cards on product detail also match inventory lists. There are no database migrations or new required configuration.
