@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.20.0] - 2026-12-23
+
+1.20.0 adds UI internationalization for English, German, French, Spanish, and Dutch, with per-user language selection, an instance-wide default language, and locale-aware number, currency, date, and time formatting. It includes an automatic additive SQLite migration and an optional `DEFAULT_LANGUAGE` environment variable; existing deployments require no manual changes. If you'd like to see it in another language, please open a GitHub issue to request the language and I'll get it implemented in one of our next releases.
+
+### Upgrade notes
+
+- Runs automatic additive SQLite migration `024_user_language.sql` (`users.language TEXT NOT NULL DEFAULT ''`); existing users default to inheriting the instance or browser language, so no manual migration steps are required.
+- Adds optional authoritative `DEFAULT_LANGUAGE` environment variable (supported values: `en`, `de`, `fr`, `es`, `nl`); when set, it overrides the Default Language setting saved in the Admin UI.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.20.0](https://github.com/itemizedapp/itemized/releases/tag/v1.20.0).
+
 ## [1.19.1] - 2026-12-22
 
 1.19.1 is a mobile UI patch that keeps modal bottom-sheet footers and controls clear of the iOS home indicator across the app's shared sheets and the Contextual Help drawer. There are no database migrations or new required configuration.
