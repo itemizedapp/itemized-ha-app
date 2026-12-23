@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.20.1] - 2026-12-23
+
+1.20.1 improves non-English and locale-aware shopping workflows. Barcode lookups, LLM product naming, bulk reclassification, and receipt parsing now follow your **Household Language**, including European comma decimals and common German, French, Spanish, and Dutch unit abbreviations. Price, measurement, math expression, and numeric custom field inputs accept both `.` and `,` decimal separators and display values using your active UI language. There are no database migrations or new required configuration.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action required.
+
+### Upstream
+
+- Packages itemized [1.20.1](https://github.com/itemizedapp/itemized/releases/tag/v1.20.1).
+
 ## [1.20.0] - 2026-12-23
 
 1.20.0 adds UI internationalization for English, German, French, Spanish, and Dutch, with per-user language selection, an instance-wide default language, and locale-aware number, currency, date, and time formatting. It includes an automatic additive SQLite migration and an optional `DEFAULT_LANGUAGE` environment variable; existing deployments require no manual changes. If you'd like to see it in another language, please open a GitHub issue to request the language and I'll get it implemented in one of our next releases.
