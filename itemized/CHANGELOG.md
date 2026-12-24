@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.22.0] - 2026-12-24
+
+1.22.0 focuses on label printing controls. Administrators can now choose the default label print mode for new products, and label printers support 0°, 90°, 180°, or 270° rotation with a matching Live Preview. Households with multiple printers can set a household and per-user default printer so each print job goes to a single resolved device instead of broadcasting to every enabled printer.
+
+### Upgrade notes
+
+- Applies SQLite migration `027_user_default_printer.sql` to add nullable `users.default_printer_id`. Households with multiple enabled printers now route each print to one resolved printer (personal default, then household default, then the first enabled printer) instead of printing to every enabled printer.
+- Applies automatic SQLite migration `026_printer_rotation.sql`, defaulting all existing printers to `0°`; no manual steps required.
+- No Home Assistant App contract or configuration changes; existing ingress, proxy, and `/data/itemized.db` setups continue to work as-is.
+
+### Upstream
+
+- Packages itemized [1.22.0](https://github.com/itemizedapp/itemized/releases/tag/v1.22.0).
+
 ## [1.21.0] - 2026-12-24
 
 1.21.0 upgrades search and inventory workflows. Quick Search now matches product variant names and accepts scanned label QR codes, retail barcodes, and optional camera input, while inventory lists gain a one-tap **Quick Open** action for the next unopened unit. Administrators can configure custom OIDC scopes and map an OIDC group claim to the Admin role, standalone instances check for updates immediately after upgrading, and Quick Search now has a single clear/dismiss button.
