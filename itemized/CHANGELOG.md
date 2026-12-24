@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.21.0] - 2026-12-24
+
+1.21.0 upgrades search and inventory workflows. Quick Search now matches product variant names and accepts scanned label QR codes, retail barcodes, and optional camera input, while inventory lists gain a one-tap **Quick Open** action for the next unopened unit. Administrators can configure custom OIDC scopes and map an OIDC group claim to the Admin role, standalone instances check for updates immediately after upgrading, and Quick Search now has a single clear/dismiss button.
+
+### Upgrade notes
+
+- Adds optional `OIDC_SCOPES`, `OIDC_GROUPS_CLAIM`, and `OIDC_ADMIN_GROUP` environment variables (also configurable under Settings → Users & SSO); disabled by default so existing OIDC setups require no changes.
+- **No manual migration steps or new database schema changes.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; OIDC settings (including the new options) remain disabled in Home Assistant mode, and no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.21.0](https://github.com/itemizedapp/itemized/releases/tag/v1.21.0).
+
 ## [1.20.2] - 2026-12-23
 
 1.20.2 adds controls for keeping a shared instance's **Household Language** aligned with browser auto-detection. Demo Mode now locks **Household Language** so visitors cannot change the shared language for others while retaining per-browser preview under **Account → Language**, and operators can set `DEFAULT_LANGUAGE=auto` to lock the setting to **Auto (Browser language)**. Existing configurations require no changes and there are no database migrations.
