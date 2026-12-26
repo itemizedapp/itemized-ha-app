@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.23.0] - 2026-12-26
+
+1.23.0 expands itemized's international support to 18 languages, adds five new household currencies (`PLN`, `CZK`, `CNY`, `TWD`, and `TRY`), and polishes locale-aware number, currency, sorting, and timestamp formatting across the app. It also streamlines daily workflows by automatically hiding fulfilled in-cart items from the Shopping **List** tab and routing printed QR code scans directly to the corresponding Product or Location page.
+
+### Upgrade notes
+
+- `DEFAULT_LANGUAGE` now accepts the 13 newly added locale codes (`it`, `pt-BR`, `pl`, `sv`, `nb`, `da`, `fi`, `cs`, `ja`, `zh-CN`, `zh-TW`, `ko`, `tr`) and common regional/script aliases in addition to `auto`, `en`, `de`, `fr`, `es`, and `nl`; existing configurations require no changes.
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.23.0](https://github.com/itemizedapp/itemized/releases/tag/v1.23.0).
+
 ## [1.22.0] - 2026-12-24
 
 1.22.0 focuses on label printing controls. Administrators can now choose the default label print mode for new products, and label printers support 0°, 90°, 180°, or 270° rotation with a matching Live Preview. Households with multiple printers can set a household and per-user default printer so each print job goes to a single resolved device instead of broadcasting to every enabled printer.
