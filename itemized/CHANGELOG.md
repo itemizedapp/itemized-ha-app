@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.25.0] - 2026-12-28
+
+1.25.0 improves multi-location inventory workflows and visual clarity across the app. Products and Quick Search now show per-location stock breakdowns, and filtering by a location scopes stock counts, due dates, sorting, and quick/bulk stock actions to that location and its sub-locations while keeping shopping-list alerts household-wide. Hierarchy paths also render dimmed parent prefixes consistently across every surface, and the updates worker reports rolling daily active users plus 2-day new/dropped counts.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.25.0](https://github.com/itemizedapp/itemized/releases/tag/v1.25.0).
+
 ## [1.24.0] - 2026-12-27
 
 1.24.0 adds bulk product editing, opt-in partial stock tracking with depletion forecasting, and independent per-digest notification schedules. Households can now update shared product settings in one action, forecast when staples will run out and add them to the shopping list automatically, and choose separate send times and weekdays for the Expiring & Overdue Items and Shopping List push digests.
