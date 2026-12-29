@@ -4,6 +4,20 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.26.0] - 2026-12-29
+
+1.26.0 adds defense-in-depth security hardening for Web Push egress, HTTP security headers, and reverse-proxy IP trust. Outbound Web Push requests now enforce strict public HTTPS validation, DNS-rebinding-safe dialing, redirect refusal, and RFC 6598/IANA special-purpose IP blocking while respecting configured `HTTPS_PROXY`/`HTTP_PROXY` proxies, and the server now sends baseline security headers and a SPA Content Security Policy. This release also wraps inventory mutations in atomic SQLite transactions to prevent concurrent double-actions, refines responsive navigation and table breakpoints so tables no longer clip beside the sidebar, and fixes the bulk **Consume All** confirmation dialog staying open after completion.
+
+### Upgrade notes
+
+- **New optional `TRUSTED_PROXIES` environment variable.** Adds optional `TRUSTED_PROXIES` (comma-separated IP/CIDR list) for verifying reverse-proxy peers and peeling multi-hop `X-Forwarded-For` chains. Existing single-proxy `TRUST_PROXY=true` setups continue to work without changes (now trusting forwarding headers only from private/loopback peers using the rightmost valid hop); multi-hop setups (e.g., Cloudflare behind Caddy/nginx) should set `TRUSTED_PROXIES`.
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **Home Assistant App compatibility preserved.** New baseline security headers (`X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy` with `frame-ancestors 'self'`) and `TRUST_PROXY` hardening preserve Home Assistant Ingress and barcode scanning with no changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `BASE_URL`, `/up`, or `/data/itemized.db`; no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.26.0](https://github.com/itemizedapp/itemized/releases/tag/v1.26.0).
+
 ## [1.25.0] - 2026-12-28
 
 1.25.0 improves multi-location inventory workflows and visual clarity across the app. Products and Quick Search now show per-location stock breakdowns, and filtering by a location scopes stock counts, due dates, sorting, and quick/bulk stock actions to that location and its sub-locations while keeping shopping-list alerts household-wide. Hierarchy paths also render dimmed parent prefixes consistently across every surface, and the updates worker reports rolling daily active users plus 2-day new/dropped counts.
