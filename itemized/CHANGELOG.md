@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.27.0] - 2026-12-31
+
+1.27.0 streamlines the **Scan** modal by consolidating top-level scanning workflows into four underline tabs (**Purchase**, **Consume**, **Transfer**, and **Audit**) and folding **Open** and partial-stock level updates together under **Consume**. Scanning an unopened item QR code in **Open** continues to open it in one step with **Undo**, while scanning an already-opened tracked item—or a tracked product or location—lets you adjust its remaining percentage right from the scanner or enable partial stock tracking in one tap. Saved legacy `open` scan preferences migrate automatically to **Consume**.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.27.0](https://github.com/itemizedapp/itemized/releases/tag/v1.27.0).
+
 ## [1.26.0] - 2026-12-29
 
 1.26.0 adds defense-in-depth security hardening for Web Push egress, HTTP security headers, and reverse-proxy IP trust. Outbound Web Push requests now enforce strict public HTTPS validation, DNS-rebinding-safe dialing, redirect refusal, and RFC 6598/IANA special-purpose IP blocking while respecting configured `HTTPS_PROXY`/`HTTP_PROXY` proxies, and the server now sends baseline security headers and a SPA Content Security Policy. This release also wraps inventory mutations in atomic SQLite transactions to prevent concurrent double-actions, refines responsive navigation and table breakpoints so tables no longer clip beside the sidebar, and fixes the bulk **Consume All** confirmation dialog staying open after completion.
