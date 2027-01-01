@@ -4,6 +4,19 @@ All notable changes to the Itemized Home Assistant App are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/). The App version tracks the packaged upstream [itemized](https://github.com/itemizedapp/itemized) release.
 
+## [1.27.1] - 2027-01-01
+
+1.27.1 fixes default measurement unit handling for products with variable measurements across item entry, variant editing, and shopping workflows. New and unmeasured variants, inline measurement inputs in **Add Item**, **Scan**, and **Shopping**, and multi-item Shopping review queue transitions now pre-fill the product's default unit automatically, while **Product Detail** displays a **Default Unit** tile and toggling variable measurements on clears hidden values without dropping an explicitly chosen unit on save.
+
+### Upgrade notes
+
+- **No manual migration steps or new required environment variables.** Pull the new image or replace the binary and restart.
+- **No Home Assistant App contract changes.** No changes to `AUTH_MODE`, `HA_APP_SLUG`, `HA_TRUSTED_PROXIES`, `TRUST_INGRESS_HEADER`, `TRUST_PROXY`, `BASE_URL`, `/up`, Ingress behavior, or `/data/itemized.db`; no wrapper action is required.
+
+### Upstream
+
+- Packages itemized [1.27.1](https://github.com/itemizedapp/itemized/releases/tag/v1.27.1).
+
 ## [1.27.0] - 2026-12-31
 
 1.27.0 streamlines the **Scan** modal by consolidating top-level scanning workflows into four underline tabs (**Purchase**, **Consume**, **Transfer**, and **Audit**) and folding **Open** and partial-stock level updates together under **Consume**. Scanning an unopened item QR code in **Open** continues to open it in one step with **Undo**, while scanning an already-opened tracked item—or a tracked product or location—lets you adjust its remaining percentage right from the scanner or enable partial stock tracking in one tap. Saved legacy `open` scan preferences migrate automatically to **Consume**.
